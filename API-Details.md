@@ -3,6 +3,22 @@
 The route table, parameters and examples are in the
 [README](https://github.com/LUMII-Syslab/qkd-stub#api).
 
+## Parameters
+
+`number` defaults to 1 and must be 1–128. `size` defaults to 256 bits and must be
+8–65,536 bits, divisible by 8. A POST issuance request with defaults uses `{}`.
+Retrieval accepts 1–128 IDs, preserving order and duplicates. The UUID carries the
+key length; `dec_keys` needs no size parameter or prior issuance on that endpoint.
+Key values use standard padded Base64. IDs are returned in lowercase hyphenated
+UUID format; retrieval also accepts uppercase hyphenated UUIDs.
+
+A key response has this shape (this test vector uses 32 bytes of `0x07` as
+the PSK; deployment secrets must be randomly generated):
+
+```json
+{"keys":[{"key_ID":"00200000-0000-8678-9abc-def012345679","key":"nVsQbynRkkSHxR590PcH9EjAZfPx6vgYbS2iigrJgLE="}]}
+```
+
 ## Status response, errors and limits
 
 Status returns all required ETSI fields. `stored_key_count` and `max_key_count`

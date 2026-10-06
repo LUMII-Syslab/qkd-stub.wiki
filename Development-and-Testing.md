@@ -21,19 +21,6 @@ atomic batch rejection, wrong PSKs, and restart recovery.
 `--no-sae-binding`; they must use the same PSK. `QKD_STUB_BIN` selects
 an alternate binary for the Python tests.
 
-## Development tools
-
-`cargo fmt` and `cargo clippy` need `rustfmt` and `clippy`:
-`rustup component add rustfmt clippy`. Ubuntu 24.04 has no versioned `clippy`
-package, so use rustup for those. The Python tests need Python 3.11+ (`tomllib`).
-
-## Checking the Ubuntu prerequisites
-
-`scripts/check-ubuntu.sh [IMAGE]` (default `ubuntu:24.04`, requires Docker and
-network) installs exactly the apt packages from the README on a fresh container,
-then builds, runs the README quickstart, the Rust tests and all three Python tests.
-It takes about 90 seconds and passes on Ubuntu 24.04.
-
-Ubuntu 22.04 was checked only for the rustup build and certificate generation, since
-its Python 3.10 cannot run the Python tests. The build was also confirmed with
-`rustc-1.89`, and fails with 1.85.
+Ubuntu setup and the container check are on the
+[Ubuntu prerequisites](Ubuntu-Prerequisites) page. `cargo fmt` and `cargo clippy`
+need `rustup component add rustfmt clippy`. The Python tests need Python 3.11+.
