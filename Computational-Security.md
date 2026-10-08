@@ -138,3 +138,92 @@ This argument is classical and makes no end-to-end post-quantum security claim.
   shared PSK creates no additional shared secret entropy. These outputs do not
   provide information-theoretic one-time-pad security. The project remains an
   integration-test stub; this argument is not a production security audit.
+
+## Discussion: forward secrecy without KME-to-KME communication
+
+The following options are design ideas, **not implemented features or additional
+guarantees of revision 7**. The current service has a permanent PSK, no epoch
+state, and repeat retrieval of old IDs.
+
+### Which security property?
+
+**Forward secrecy** protects past keys against later compromise of the current
+secret, once the secrets needed to recover those keys have been erased.
+**Post-compromise security** restores future secrecy after an attacker loses
+access and new secret material is introduced. “Backward secrecy” has varying
+meanings, so this discussion uses the latter term explicitly. See
+[RFC 9420, security considerations](https://www.rfc-editor.org/rfc/rfc9420.html#section-16)
+and the [Double Ratchet specification](https://signal.org/docs/specifications/doubleratchet/)
+for these distinctions.
+
+| Possible approach | Fits no direct KME-to-KME communication? | Protection |
+| --- | --- | --- |
+| Deterministic one-way secret ratchet | Yes, with a shared epoch rule and persistent state | Protects erased past epochs; does not recover from compromise of current state |
+| Fresh independent PSKs provisioned to both KMEs | Yes, if external secure provisioning is allowed | Protects erased past epochs and restores future secrecy after secure replacement and removal of attacker access |
+| Interactive authenticated key-agreement ratchet | Requires an exchange, possibly relayed by clients | Can support both properties under the selected protocol's assumptions |
+
+Relaying a key-agreement exchange removes a direct network connection, but it
+is still logical KME-to-KME communication. Secure external provisioning also
+introduces coordination outside the two services. Neither should be described
+as operating solely from the original shared PSK.
+
+### One-way evolution and deletion
+
+A possible epoch ratchet derives an epoch's key material and the next epoch's
+secret using separate KDF labels. Both KMEs can perform the same deterministic
+evolution independently. Protecting earlier epochs requires deleting their
+secrets, the initial PSK, and any retained material from which they can be
+reconstructed, including recoverable backups. A later compromise of either KME
+exposes whatever that KME still retains; cached application keys remain outside
+the protection provided by deleting KME state.
+
+This requires durable state, crash recovery and rollback protection. Keeping
+the initial PSK for restart recovery would defeat the intended protection.
+It also changes the current promise that old IDs remain retrievable indefinitely.
+
+### Time-based epochs: approximate clock synchronization
+
+Both KMEs could derive their current epoch from a common time schedule. This
+requires approximately synchronized clocks, with an explicit allowance for
+drift and delayed requests. Retaining previous epoch secrets for an overlap
+window supports retries but delays their erasure and thus their protection.
+An offline KME or restored backup may still contain old secrets; a schedule
+alone does not prove that both copies have been erased.
+
+### Counter-based epochs: no synchronized clocks
+
+Alternatively, a future key-ID format could carry an epoch counter. The issuing
+KME chooses the epoch according to an agreed advancement policy; the receiving
+KME advances its ratchet when the client presents an ID for a later epoch.
+This avoids a shared clock and a direct KME connection, but the client-carried
+ID provides indirect coordination. Independent issuance at both KMEs also
+requires a policy for requests from a peer that is behind.
+
+The counter must be available before selecting the epoch key and must be
+cryptographically bound to the ID. The current encrypted UUID format and
+8-bit checksum do not supply this mechanism. A design must authenticate a
+request before committing destructive advancement, bound the work needed to
+handle a proposed counter jump, and reject rollback. Merely trusting a larger
+counter could allow forged requests to erase usable state or exhaust resources.
+
+After advancement, deleting old secrets makes delayed requests for those epochs
+fail. Retaining them supports retries but weakens the erasure guarantee. A KME
+that receives no further requests may retain old secrets indefinitely. Thus a
+counter avoids clock synchronization, but cannot by itself ensure timely
+erasure at both independent KMEs or confirm that a peer has finished an epoch.
+
+### What remains impossible under the original constraint?
+
+If an attacker copies all current shared secret state, deterministic updates
+and public inputs cannot restore secrecy: the attacker can reproduce them.
+Post-compromise recovery requires new shared secret material unknown to that
+attacker, supplied through secure provisioning or an appropriate authenticated
+exchange after access is lost. Encrypting a replacement PSK only under the
+compromised PSK is insufficient.
+
+With no KME exchange and no new provisioning, a one-way ratchet can therefore
+protect erased past epochs, but cannot provide automatic post-compromise
+recovery. Indefinite reconstruction of old keys from current KME state is also
+incompatible with protecting those keys against compromise of that same state.
+A future implementation must choose an advancement policy and a bounded
+retrieval/retention window before claiming forward secrecy.
