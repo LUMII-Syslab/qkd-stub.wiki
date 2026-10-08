@@ -7,8 +7,8 @@ The basics (registry file, `--tls-client-ca`, `--sae-map`) are in the
 
 Any mapped SAE can request a key for any registered SAE. On `enc_keys`, the master
 is the certificate's SAE and the slave is the SAE in the URL. Both codes are
-embedded in the returned UUID. On `dec_keys`, the caller must match that UUID's
-slave code, and the URL's master SAE must match its master code. The entire batch
+encrypted in the returned UUID. On `dec_keys`, the server decrypts the ID; the
+caller must match its slave code, and the URL's master SAE must match its master code. The entire batch
 is rejected with 401 if any ID belongs to another pair. This also prevents the
 master from retrieving its own issued key through `dec_keys`, unless master and
 slave are explicitly the same SAE. `Request-SAE-ID` cannot impersonate another SAE.

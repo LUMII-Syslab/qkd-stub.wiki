@@ -13,7 +13,8 @@ python3 tests/psk.py
 The Rust tests cover the API, UUID validation, independent fixed vectors, SAE
 authorization, and mandatory PSK configuration and the explicit SAE opt-out. HTTPS tests
 check transport, both directions, restarts, certificate mappings and invalid
-clients. PSK tests independently implement HKDF to verify the checksum and keys,
+clients. PSK tests use OpenSSL AES and an independent Python HMAC/HKDF implementation
+to verify encrypted IDs, checksums and keys,
 both methods, the full key-size range, both authorization settings, damaged IDs,
 atomic batch rejection, wrong PSKs, and restart recovery.
 

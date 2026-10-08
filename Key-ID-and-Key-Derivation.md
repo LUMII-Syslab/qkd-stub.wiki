@@ -1,73 +1,80 @@
 # Key ID and key derivation
 
-## UUID layout
+This page describes encrypted key IDs, format revision 7. The repository
+[format specification](https://github.com/LUMII-Syslab/qkd-stub/blob/main/docs/encrypted-key-ids.md)
+is maintained alongside the implementation.
 
-**Breaking change:** older `QK`, `QA`, `QP`, and `QB` UUIDs are unsupported;
-obtain new IDs after upgrading both servers. The new UUID carries no ASCII marker,
-mode flags, PSK, or derivation-version field. The derivation labels below identify
-the implementation format only; they are not stored in the UUID.
+Both stubs need the same 32-byte PSK and SAE numeric assignments. The public ID
+is a single AES-256 ciphertext block in lowercase, hyphenated UUID notation.
+Uppercase input is accepted. Its version/variant fields match UUIDv4, but its
+collision budget is smaller than an ordinary UUIDv4 generator's 122 random bits.
 
-![UUID byte layout: key length, adjacent master and slave SAE codes, random bits with UUID version and variant, and checksum.](https://raw.githubusercontent.com/LUMII-Syslab/qkd-stub/main/docs/qkd-uuid-layout.png)
+## Plaintext layout
 
-Start with 16 OS-random bytes, then overwrite the following fields. Byte offsets
-are zero-based; all two-byte numbers are unsigned big-endian.
+Two-byte integers are unsigned big-endian; offsets are zero-based.
 
-| Bytes / bits | Contents |
+| Bytes | Contents |
 | --- | --- |
-| 0–1 | Key length in bytes, 1–8,192 |
+| 0–1 | Key length in bytes, 1–8192 |
 | 2–3 | Master SAE code |
 | 4–5 | Slave SAE code |
-| 6–14 | Random bits, except the UUID version and variant |
-| High 4 bits of byte 6 | UUID version 8 |
-| High 2 bits of byte 8 | UUID variant `10` |
-| 15 | One-byte checksum |
+| 6–14 | 72 OS-random bits, with no reserved version/variant bits |
+| 15 | One-byte keyed checksum |
 
-The master and slave codes are adjacent. There are **66 random bits** per fixed
-SAE pair and key length. No options are encoded in the ID. Both servers must agree
-on configuration.
+Unbound issuance uses zero for both SAE codes. Bound issuance requires nonzero
+codes. Retrieval with binding enabled checks the decrypted codes against the
+certificate's slave SAE and the URL's master SAE.
 
-## Key derivation
+## Exact derivation
 
-![Three HKDF-SHA512 steps: extract the PSK, compute the UUID checksum, and derive the key from the full UUID.](https://raw.githubusercontent.com/LUMII-Syslab/qkd-stub/main/docs/qkd-key-derivation.png)
-
-Key derivation uses HKDF-SHA512 with this exact formula (`||` means
-concatenation):
+Concatenation is denoted by ||; slices exclude the upper bound. Labels are ASCII,
+with a trailing zero byte. All cryptographic inputs are raw bytes, not UUID text.
 
 ```text
-PRK = HKDF-Extract(
-    salt = ASCII("qkd-stub:psk") || 0x00,
-    IKM = shared 32-byte PSK)
-
-UUID[15] = HKDF-Expand(
-    PRK,
-    info = ASCII("qkd-stub:id-check:v6") || 0x00 || UUID[0..15],
-    L = 1)[0]
-
-key = HKDF-Expand(
-    PRK,
-    info = ASCII("qkd-stub:key:v6") || 0x00 || UUID[0..16],
-    L = key length in bytes)
+PRK = HKDF-Extract-SHA512(salt = "qkd-stub:psk" || 0x00, IKM = PSK)
+AES_key = HKDF-Expand-SHA512(PRK, "qkd-stub:id-encryption:v7" || 0x00, 32)
+P[15] = HKDF-Expand-SHA512(PRK, "qkd-stub:id-check:v7" || 0x00 || P[0..15], 1)[0]
+C = AES-256-Encrypt-Block(AES_key, P)
+key = HKDF-Expand-SHA512(PRK, "qkd-stub:key:v7" || 0x00 || C, key_length_bytes)
 ```
 
-The slices have exclusive upper bounds: the checksum covers the first 15 bytes,
-and key derivation uses all 16 bytes, including the checksum. Input is raw UUID
-bytes, not the printed string. SHA-512 supports the full 8,192-byte output limit.
-See [HKDF, RFC 5869](https://www.rfc-editor.org/rfc/rfc5869.html).
+Accept C only if (C[6] >> 4) == 4 and (C[8] >> 6) == 2.
+Otherwise replace all nine random bytes, recompute the checksum, and encrypt
+again. Never overwrite ciphertext bits. Acceptance probability is approximately
+1/64, with 64 attempts on average. After 4096 unsuccessful attempts issuance
+fails (HTTP 503); the idealized probability is about 10^-28 per ID.
 
-On retrieval, the server validates length, UUID version/variant, and checksum.
-SAE authorization then checks the URL's master SAE and the certificate's slave SAE
-against the two embedded codes. Invalid checksums return HTTP 400 with no keys;
-wrong SAE identities return HTTP 401. A batch fails entirely if any ID fails.
+Retrieval validates the external representation and version/variant, decrypts
+once, validates length and checksum, then performs SAE authorization. Invalid
+IDs return HTTP 400; valid IDs for another pair return HTTP 401. Batches remain
+atomic. Keys are derived from the accepted ciphertext, including all 128 bits.
 
-The checksum is a **configuration/error check, not a security boundary**. A wrong
-PSK passes with probability 1/256 for an individual ID; in that case the server
-returns a different key. Tampering can also pass an 8-bit check. Do not treat the
-checksum as authentication or proof of issuance. It changes with each UUID rather
-than exposing a fixed fingerprint of the PSK.
+## Limits and migration
 
-Repeat retrieval and restarts reproduce the same keys. Changing the PSK changes
-the keys and usually invalidates existing checksums. Keep the original secret
-when existing IDs must remain usable. There is no replay detection or proof that
-another stub issued an ID. Colliding IDs reproduce the same key. Compromising the
-PSK exposes past keys for known IDs.
+Filtering leaves approximately 2^66 accepted IDs per fixed pair and length,
+assuming AES behaves as a pseudorandom permutation. Thus collisions reach
+birthday scale around 2^33 issuances for that pair/length; this does not provide
+the collision budget of ordinary UUIDv4. Reclaiming the six internal UUID bits
+compensates for the six bits consumed by filtering. Repeated plaintext produces
+repeated ciphertext and the same key.
 
+The checksum is not authentication or proof of issuance. Conditional on a
+plausible decrypted length, a wrong PSK passes this 8-bit check with probability
+about 1/256; length validation rejects additional wrong-key decryptions.
+There is no issuance history, consumption, expiry, replay protection or forward
+secrecy. PSK holders can recover metadata and keys; observers may still learn
+communication partners through endpoints, request paths or traffic patterns.
+
+Previous plaintext UUIDv8 IDs and older formats are rejected. Upgrade both
+servers and obtain new IDs. Revision v7 in labels is unrelated to UUIDv7.
+The older UUID layout and key-derivation PNGs are historical, not this format.
+
+## Independent test vectors
+
+PSK: 32 bytes of 07. Each vector has a 32-byte output key.
+The Python HTTPS test reproduces these using OpenSSL AES and Python HMAC.
+
+| Plaintext (hex) | Public ID | Key (Base64) |
+| --- | --- | --- |
+| 0020000000000000000000000000070e | ab531e5f-28fd-4f93-b7cf-f49a723babac | 29dcgpL9WDwAf/0CfUUAm5JptfBv9w7mr7mvu0ZYfo8= |
+| 00200001000200000000000000002807 | 0a142bd6-b238-400c-9bf3-3dc2cdef20fd | GuyWf9LhOQDfzpjOFM9DVYYa2UWRk3b5RtZchFiK1jE= |
