@@ -1,5 +1,18 @@
 # Deployment notes
 
+## Signed Windows executable
+
+The signed Windows workflow builds an x64 `qkd-stub.exe` after the Windows test
+suite passes. Manual runs on `main` save the executable and SHA-256 checksum as
+Actions artifacts for 30 days. Tags matching the Cargo package version create
+draft GitHub Releases; maintainers review and publish them for permanent download.
+Signature, timestamp and institute publisher checks must pass before upload.
+
+Azure OIDC access and the GitHub `release` environment must be configured first.
+See [Windows signing and releases](https://github.com/LUMII-Syslab/qkd-stub/blob/main/docs/windows-signing.md)
+for setup and [Windows quickstart](https://github.com/LUMII-Syslab/qkd-stub/blob/main/docs/windows.md)
+for running the downloaded executable. Credentials are generated separately.
+
 ## Separate machines
 
 Securely copy the same PSK to both machines. Configure identical SAE numeric code
