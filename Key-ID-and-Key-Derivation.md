@@ -78,3 +78,14 @@ The Python HTTPS test reproduces these using OpenSSL AES and Python HMAC.
 | --- | --- | --- |
 | 0020000000000000000000000000070e | ab531e5f-28fd-4f93-b7cf-f49a723babac | 29dcgpL9WDwAf/0CfUUAm5JptfBv9w7mr7mvu0ZYfo8= |
 | 00200001000200000000000000002807 | 0a142bd6-b238-400c-9bf3-3dc2cdef20fd | GuyWf9LhOQDfzpjOFM9DVYYa2UWRk3b5RtZchFiK1jE= |
+
+## Historical packet-layout diagram (v6)
+
+The original diagram is preserved below for reference. It describes the previous
+plaintext UUIDv8 format, **not the current encrypted v7 format** described above.
+
+![Historical v6 key-ID packet layout](https://raw.githubusercontent.com/LUMII-Syslab/qkd-stub/main/docs/qkd-uuid-layout.png)
+
+The [original editable draw.io poster](https://github.com/LUMII-Syslab/qkd-stub/blob/main/docs/qkd-stub-architecture.drawio.png)
+contains the diagram source embedded in the PNG. Download that file and open it
+in draw.io to edit it.
