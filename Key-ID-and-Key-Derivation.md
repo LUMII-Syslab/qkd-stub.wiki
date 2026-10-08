@@ -9,6 +9,10 @@ is a single AES-256 ciphertext block in lowercase, hyphenated UUID notation.
 Uppercase input is accepted. Its version/variant fields match UUIDv4, but its
 collision budget is smaller than an ordinary UUIDv4 generator's 122 random bits.
 
+For the computational key-secrecy claim, assumptions and conditional proof
+sketch, see [Computational security without QKD](Computational-Security). SHA
+preimage resistance alone is not the security argument for this HKDF construction.
+
 ## Plaintext layout
 
 ![Current v7 plaintext and encrypted public ID layout](https://raw.githubusercontent.com/LUMII-Syslab/qkd-stub/main/docs/key-id-layout.drawio.png)
