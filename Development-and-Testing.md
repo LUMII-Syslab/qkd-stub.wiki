@@ -25,3 +25,7 @@ an alternate binary for the Python tests.
 Ubuntu setup and the container check are on the
 [Ubuntu prerequisites](Ubuntu-Prerequisites) page. `cargo fmt` and `cargo clippy`
 need `rustup component add rustfmt clippy`. The Python tests need Python 3.11+.
+
+Ubuntu and Windows tests run on code pushes and all pull requests, and can also
+be started manually. Pushes that change only `docs/**` or Markdown files skip
+the test workflows.

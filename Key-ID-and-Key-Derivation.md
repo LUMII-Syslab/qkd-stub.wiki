@@ -11,6 +11,10 @@ collision budget is smaller than an ordinary UUIDv4 generator's 122 random bits.
 
 ## Plaintext layout
 
+![Current v7 plaintext and encrypted public ID layout](https://raw.githubusercontent.com/LUMII-Syslab/qkd-stub/main/docs/key-id-layout.drawio.png)
+
+[Download the editable three-page draw.io source](https://raw.githubusercontent.com/LUMII-Syslab/qkd-stub/main/docs/qkd-stub-architecture.drawio).
+
 Two-byte integers are unsigned big-endian; offsets are zero-based.
 
 | Bytes | Contents |
@@ -26,6 +30,8 @@ codes. Retrieval with binding enabled checks the decrypted codes against the
 certificate's slave SAE and the URL's master SAE.
 
 ## Exact derivation
+
+![Current v7 AES and HKDF key derivation](https://raw.githubusercontent.com/LUMII-Syslab/qkd-stub/main/docs/key-derivation.drawio.png)
 
 Concatenation is denoted by ||; slices exclude the upper bound. Labels are ASCII,
 with a trailing zero byte. All cryptographic inputs are raw bytes, not UUID text.
