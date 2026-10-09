@@ -11,7 +11,18 @@ Signature, timestamp and institute publisher checks must pass before upload.
 Azure OIDC access and the GitHub `release` environment must be configured first.
 See [Windows signing and releases](https://github.com/LUMII-Syslab/qkd-stub/blob/main/docs/windows-signing.md)
 for setup and [Windows quickstart](https://github.com/LUMII-Syslab/qkd-stub/blob/main/docs/windows.md)
-for running the downloaded executable. Credentials are generated separately.
+for running the downloaded executable. Its built-in `configure`, CSR/certificate,
+PSK/SAE, and demo commands require no external setup tools. Credentials are
+generated locally, never packaged. The C runtime is statically linked.
+
+## Saved configuration and provisioning
+
+Start with `qkd-stub configure`, or `qkd-stub demo init` for a complete local
+two-endpoint test. Use `qkd-stub check` and `qkd-stub serve` after provisioning.
+The default configuration is `qkd-stub-data/config.toml`; `--config FILE` selects
+another. File paths inside it are relative to that configuration. See
+[Standalone provisioning](Standalone-Provisioning) for the CSR/CA workflow,
+PSK import, trust management, SAE commands, and executable-only verification.
 
 ## Separate machines
 
@@ -33,6 +44,9 @@ codes. Retrieval skips SAE checks, even for IDs containing nonzero codes.
 The PSK is always required, including with `--no-sae-binding`. There is no
 `--no-psk` option or public derivation mode. A PSK alone does not restrict API
 access: keep SAE authorization enabled when clients must be restricted.
+
+Saved-config serving always requires mTLS/SAE authorization; unrestricted mode
+uses the original flag-only invocation. Do not mix legacy flags with subcommands.
 
 Configuration is read at startup. Missing required flags, missing/unreadable
 files, or PSKs of the wrong length fail startup. There is no generated default

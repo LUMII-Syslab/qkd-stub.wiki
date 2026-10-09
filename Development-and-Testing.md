@@ -5,10 +5,20 @@ cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cargo build --locked
+python3 tests/setup.py
 python3 tests/https.py
 python3 tests/mtls.py
 python3 tests/psk.py
 ```
+
+The Rust executable tests also cover CSR generation and external CA signing,
+certificate installation, wrong-key rejection, secret preservation on reruns,
+PSK import, client CA management, SAE conflicts, configuration-relative paths,
+and real two-endpoint mTLS demo verification (including wrong-PSK failure).
+These run on both Linux and Windows as part of `cargo test --locked`.
+Users can run `qkd-stub demo init`, start the two generated configurations, and
+run `qkd-stub demo verify` without installing test tools; see
+[Standalone provisioning](Standalone-Provisioning).
 
 The Rust tests cover the API, UUID validation, independent fixed vectors, SAE
 authorization, and mandatory PSK configuration and the explicit SAE opt-out. HTTPS tests

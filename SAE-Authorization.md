@@ -16,6 +16,13 @@ There is no additional pair allowlist.
 
 ## Certificate mapping rules
 
+For saved configurations, `cert inspect FILE` prints numbered selectors and
+`sae add ID --code N --cert FILE --selector N` registers one. Use `sae list` and
+`sae remove ID` to manage entries; omit `--cert` for remote-only SAEs. Keep the
+same stable numeric codes at both endpoints. The inspector and selector
+extraction do not establish certificate trust. See
+[Standalone provisioning](Standalone-Provisioning).
+
 Use the built-in inspector to obtain exact selector values from an existing
 certificate; it prints metadata only, does not verify trust, and its output is an
 `identities = [...]` line to paste into an `[[sae]]` entry:
@@ -37,4 +44,3 @@ for the same SAE, but matching different SAEs is an error; there is no DN/SAN
 precedence. Duplicate IDs, numeric codes, selectors, and invalid configuration
 fields are rejected at startup. Client certificate renewal works without changing
 key IDs when the replacement certificate maps to the same SAE code.
-
