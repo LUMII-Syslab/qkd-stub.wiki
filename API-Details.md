@@ -1,7 +1,7 @@
 # API details
 
 The route table, parameters and examples are in the
-[README](https://github.com/LUMII-Syslab/qkd-stub#api).
+[README](https://github.com/LUMII-Syslab/qkd-stub#reference).
 
 ## Parameters
 
