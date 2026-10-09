@@ -15,6 +15,13 @@ for running the downloaded executable. Its built-in `configure`, CSR/certificate
 PSK/SAE, and demo commands require no external setup tools. Credentials are
 generated locally, never packaged. The C runtime is statically linked.
 
+## Linux executable
+
+Tagged releases also include `qkd-stub-x86_64-linux.tar.gz`, a static musl build
+that runs on any x86-64 Linux distribution. It has no Authenticode-style signature;
+verify it with the SHA-256 file and `gh attestation verify` (build provenance).
+See [Linux releases](https://github.com/LUMII-Syslab/qkd-stub/blob/main/docs/linux-release.md).
+
 ## Saved configuration and provisioning
 
 Start with `qkd-stub configure`, or `qkd-stub demo init` for a complete local
