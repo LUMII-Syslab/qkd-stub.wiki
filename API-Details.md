@@ -29,9 +29,8 @@ Status returns all required ETSI fields. `stored_key_count` and `max_key_count`
 are fixed at 1,024: a synthetic, non-depleting availability indicator, not a real
 pool or lifetime issuance limit. `max_key_per_request` is 128, `key_size` is 256,
 `min_key_size` is 8, `max_key_size` is 65,536, and `max_SAE_ID_count` is 0.
-`master_SAE_ID` comes from the client certificate in SAE mode; `Request-SAE-ID`
-and `--sae-id` cannot override it. With `--no-sae-binding` it comes from `Request-SAE-ID`
-if supplied, otherwise `--sae-id`.
+`master_SAE_ID` comes from the client certificate; `Request-SAE-ID` cannot
+override it.
 
 Nonempty `additional_slave_SAE_IDs` is rejected because multicast is not
 advertised. Optional extension objects are ignored. Nonempty mandatory extensions

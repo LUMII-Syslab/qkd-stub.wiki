@@ -1,6 +1,6 @@
 # SAE authorization details
 
-The basics (registry file, `--tls-client-ca`, `--sae-map`) are in the
+The basics (registry file, client CA trust) are in the
 [README](https://github.com/LUMII-Syslab/qkd-stub#certificate-based-sae-authorization).
 
 ## Key issuance and retrieval rules
@@ -23,12 +23,12 @@ same stable numeric codes at both endpoints. The inspector and selector
 extraction do not establish certificate trust. See
 [Standalone provisioning](Standalone-Provisioning).
 
-Use the built-in inspector to obtain exact selector values from an existing
-certificate; it prints metadata only, does not verify trust, and its output is an
-`identities = [...]` line to paste into an `[[sae]]` entry:
+`cert inspect` prints metadata only and does not verify trust. Each numbered
+`Selector` line is an inline table that can be pasted into an `identities = [...]`
+list of an `[[sae]]` entry in the registry file:
 
 ```sh
-./target/release/qkd-stub --inspect-cert path/to/client.crt
+qkd-stub cert inspect path/to/client.crt
 ```
 
 Supported selector fields are `subject_dn`, `san_dns`, `san_uri`, `san_email`, and

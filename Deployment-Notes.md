@@ -35,19 +35,15 @@ Both servers can listen on `127.0.0.1:8443` on their respective machines. For
 applications elsewhere in the LAN, bind the server to an appropriate interface
 and include its actual DNS name/IP when generating the server certificate.
 
-## Unrestricted mode and startup configuration
+## Startup configuration
 
-`--no-sae-binding` disables client authentication and SAE authorization. It
-conflicts with `--tls-client-ca` and `--sae-map`. New IDs use zero for both SAE
-codes. Retrieval skips SAE checks, even for IDs containing nonzero codes.
+The server always requires a PSK, mTLS, and SAE authorization; there is no
+unrestricted mode, `--no-psk` option or public derivation mode. The former
+flag-only invocation (`--listen`, `--tls-cert`, `--no-sae-binding`, ...) has been
+removed. A PSK alone does not restrict API access: SAE authorization is what
+limits who can retrieve keys.
 
-The PSK is always required, including with `--no-sae-binding`. There is no
-`--no-psk` option or public derivation mode. A PSK alone does not restrict API
-access: keep SAE authorization enabled when clients must be restricted.
-
-Saved-config serving always requires mTLS/SAE authorization; unrestricted mode
-uses the original flag-only invocation. Do not mix legacy flags with subcommands.
-
-Configuration is read at startup. Missing required flags, missing/unreadable
-files, or PSKs of the wrong length fail startup. There is no generated default
-PSK or silent fallback. `--inspect-cert` and `--help` need no server configuration.
+Configuration is read at startup. `serve` runs the same checks as `check`:
+missing/unreadable files, invalid certificates, an unmapped local SAE or a PSK of
+the wrong length fail startup. There is no generated default PSK or silent
+fallback.
