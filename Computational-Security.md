@@ -10,16 +10,20 @@ this design assumes the initial secret has already been distributed securely.
 ## Construction and assumptions
 
 The implementation is in [`src/keys.rs`](https://github.com/LUMII-Syslab/qkd-stub/blob/main/src/keys.rs); the exact byte layout and formulas are
-in [Encrypted key IDs](Key-ID-and-Key-Derivation). Writing `C` for the public 16-byte
-UUID ciphertext and `L` for the output length in bytes:
+in [Encrypted key IDs](Key-ID-and-Key-Derivation). Writing $C$ for the public 16-byte
+UUID ciphertext and $L$ for the output length in bytes:
 
-```text
-PRK = HKDF-Extract-SHA512("qkd-stub:psk" || 0x00, PSK)
-K(C, L) = HKDF-Expand-SHA512(PRK, "qkd-stub:key:v7" || 0x00 || C, L)
-```
+$$
+\begin{aligned}
+\mathrm{PRK} &= \operatorname{HKDF\text{-}Extract\text{-}SHA512}(\texttt{qkd-stub:psk} \parallel \texttt{0x00},\, \mathrm{PSK}), \\
+K(C,L) &= \operatorname{HKDF\text{-}Expand\text{-}SHA512}(\mathrm{PRK},\, \texttt{qkd-stub:key:v7} \parallel \texttt{0x00} \parallel C,\, L).
+\end{aligned}
+$$
 
 Separate labels derive the AES-256 ID-encryption key and the one-byte ID
-checksum. All inputs above are raw bytes; `L` is recovered from the encrypted ID.
+checksum. Here $\parallel$ denotes byte concatenation, labels are ASCII, and
+$\texttt{0x00}$ is one zero byte. All inputs above are raw bytes; $L$ is recovered
+from the encrypted ID.
 
 The argument assumes:
 
@@ -50,31 +54,37 @@ explicit assumptions above.
 
 Consider a computationally bounded classical attacker who sees public IDs,
 knows the algorithm, and can learn keys for other IDs, including through its
-own authorized SAE. It selects a valid target ID `C*` of length `L*` for which
-no key material has been disclosed, and receives either `K(C*, L*)` or an
-independent uniform `8 L*`-bit string. It must distinguish the two. No query
-before or after the challenge may reveal key material for the same raw `C*`,
+own authorized SAE. It selects a valid target ID $C^\star$ whose key length is
+$L^\star$ bytes, for which no key material has been disclosed, and receives either
+$K(C^\star,L^\star)$ or an independent uniform $8L^\star$-bit string. It must
+distinguish the two. No query before or after the challenge may reveal key material
+for the same raw $C^\star$,
 including an alternate textual spelling or a repeated issuance of that ID.
 Length and metadata may be given to the attacker; their secrecy is not needed
 for this game. The challenge key has no other use exposed to the attacker in
 this game; application-protocol security requires its own analysis.
 
-Let `epsilon_extract` bound the distinguishing advantage for assumption 2 and
-`epsilon_expand` that for assumption 3, at the attacker's running time and total
+Let $\varepsilon_{\mathrm{extract}}$ bound the distinguishing advantage for assumption 2 and
+$\varepsilon_{\mathrm{expand}}$ that for assumption 3, at the attacker's running time and total
 query/output volume, including simulated issuance and validation operations.
 Use advantage defined as the absolute difference of output probabilities in
-the real-key and random-key experiments. A hybrid argument gives:
+the real-key and random-key experiments. For attacker $\mathcal{A}$, write these
+experiments as $\mathsf{Real}$ and $\mathsf{Random}$. A hybrid argument gives:
 
-```text
-Adv_key <= 2 * (epsilon_extract + epsilon_expand)
-```
+$$
+\begin{aligned}
+\operatorname{Adv}_{\mathrm{key}}(\mathcal{A})
+&:= \left|\Pr[\mathsf{Real}^{\mathcal{A}}=1] - \Pr[\mathsf{Random}^{\mathcal{A}}=1]\right| \\
+&\le 2\bigl(\varepsilon_{\mathrm{extract}} + \varepsilon_{\mathrm{expand}}\bigr).
+\end{aligned}
+$$
 
 1. In each experiment, replace the extracted PRK by a uniform 64-byte secret.
    Each replacement changes the attacker's output probability by at most
-   `epsilon_extract`.
+   $\varepsilon_{\mathrm{extract}}$.
 2. Replace the expansion interface by an independent random byte stream for
    each distinct `info`, with consistent repeated queries and prefixes. Each
-   replacement costs at most `epsilon_expand`. The AES-key label, checksum
+   replacement costs at most $\varepsilon_{\mathrm{expand}}$. The AES-key label, checksum
    label, and key-material label have disjoint encodings.
 3. In this final hybrid, ID generation uses only the independent AES-key and
    checksum streams. It can still encrypt, reject non-v4 ciphertexts, decrypt,
@@ -100,11 +110,11 @@ HKDF output, guess the PSK, exploit key delivery, or compromise a recipient.
 Preimage resistance alone does not imply pseudorandomness of derived keys.
 Nor does finding a SHA collision generally reveal the PSK or a derived key.
 
-Exhaustive search over a uniform PSK has a space of `2^256` candidates; a known
+Exhaustive search over a uniform PSK has a space of $2^{256}$ candidates; a known
 ID/key pair lets an attacker test candidates offline. That is a generic attack
 cost, **not a proven lower bound** for this construction. A shorter target key
 can also be guessed directly. Generic single-target classical search strength
-is therefore capped by `min(256, 8 L)` bits, and may be lower if assumptions
+is therefore capped by $\min(256, 8L)$ bits, and may be lower if assumptions
 fail. Use at least 128-bit keys for a strong-security claim; the API also allows
 8-bit test keys. Requesting more than 256 output bits adds no PSK entropy.
 This argument is classical and makes no end-to-end post-quantum security claim.
@@ -116,13 +126,18 @@ This argument is classical and makes no end-to-end post-quantum security claim.
   to the same compromise domain. Replacing it makes old IDs unusable with the
   new configuration; it does not protect old keys from a leaked old PSK.
 - **ID collisions and replay.** For a fixed SAE pair and key length, UUID
-  filtering leaves about `2^66` accepted IDs under the AES permutation model.
-  For `q` independent issuances in that group, the birthday approximation is
-  `Pr[repeat] ~ q(q-1) / 2^67` while the probability is small. Repeats become
-  significant around `2^33` issuances. Sum the group bounds when tracking many
+  filtering leaves about $2^{66}$ accepted IDs under the AES permutation model.
+  For $q$ independent issuances in that group, the birthday approximation is
+
+  $$
+  \Pr[\text{repeat}] \approx \frac{q(q-1)}{2^{67}}
+  $$
+
+  while the probability is small. Repeats become
+  significant around $2^{33}$ issuances. Sum the group bounds when tracking many
   pairs or lengths. A repeat gives the same key, so a previously disclosed
   repeat cannot be a fresh challenge in the proof. This is a key-reuse limit,
-  not a `2^66` PSK search space. The service does not track collisions, expire
+  not a $2^{66}$ PSK search space. The service does not track collisions, expire
   IDs, consume keys, or prevent replay; applications must manage key/nonce reuse.
 - **No issuance authentication.** The 8-bit checksum is an error check, not a
   MAC. AES encryption and format checks do not prove that an ID was issued.

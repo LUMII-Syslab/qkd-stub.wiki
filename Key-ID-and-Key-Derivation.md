@@ -37,22 +37,29 @@ certificate's slave SAE and the URL's master SAE.
 
 ![Current v7 AES and HKDF key derivation](https://raw.githubusercontent.com/LUMII-Syslab/qkd-stub/main/docs/key-derivation.drawio.png)
 
-Concatenation is denoted by ||; slices exclude the upper bound. Labels are ASCII,
-with a trailing zero byte. All cryptographic inputs are raw bytes, not UUID text.
+Concatenation is denoted by $\parallel$; slices exclude the upper bound. Labels
+are ASCII, with a trailing zero byte ($\texttt{0x00}$). All cryptographic inputs
+are raw bytes, not UUID text. Let $P$ be the 16-byte plaintext, $C$ the ciphertext,
+and $L$ the key length in bytes encoded in $P[0..2]$.
 
-```text
-PRK = HKDF-Extract-SHA512(salt = "qkd-stub:psk" || 0x00, IKM = PSK)
-AES_key = HKDF-Expand-SHA512(PRK, "qkd-stub:id-encryption:v7" || 0x00, 32)
-P[15] = HKDF-Expand-SHA512(PRK, "qkd-stub:id-check:v7" || 0x00 || P[0..15], 1)[0]
-C = AES-256-Encrypt-Block(AES_key, P)
-key = HKDF-Expand-SHA512(PRK, "qkd-stub:key:v7" || 0x00 || C, key_length_bytes)
-```
+For readability, $\operatorname{Extract}$ denotes HKDF-Extract-SHA512 (salt, IKM)
+and $\operatorname{Expand}$ denotes HKDF-Expand-SHA512 (PRK, info, output length in bytes).
 
-Accept C only if (C[6] >> 4) == 4 and (C[8] >> 6) == 2.
+$$
+\begin{aligned}
+\mathrm{PRK} &= \operatorname{Extract}(\texttt{qkd-stub:psk} \parallel \texttt{0x00},\, \mathrm{PSK}), \\
+K_{\mathrm{AES}} &= \operatorname{Expand}(\mathrm{PRK},\, \texttt{qkd-stub:id-encryption:v7} \parallel \texttt{0x00},\, 32), \\
+P[15] &= \operatorname{Expand}(\mathrm{PRK},\, \texttt{qkd-stub:id-check:v7} \parallel \texttt{0x00} \parallel P[0..15],\, 1)[0], \\
+C &= \operatorname{AES\text{-}256\text{-}Encrypt\text{-}Block}(K_{\mathrm{AES}},\, P), \\
+K(C,L) &= \operatorname{Expand}(\mathrm{PRK},\, \texttt{qkd-stub:key:v7} \parallel \texttt{0x00} \parallel C,\, L).
+\end{aligned}
+$$
+
+Accept $C$ only if `(C[6] >> 4) == 4` and `(C[8] >> 6) == 2`.
 Otherwise replace all nine random bytes, recompute the checksum, and encrypt
 again. Never overwrite ciphertext bits. Acceptance probability is approximately
-1/64, with 64 attempts on average. After 4096 unsuccessful attempts issuance
-fails (HTTP 503); the idealized probability is about 10^-28 per ID.
+$1/64$, with 64 attempts on average. After 4096 unsuccessful attempts issuance
+fails (HTTP 503); the idealized probability is about $10^{-28}$ per ID.
 
 Retrieval validates the external representation and version/variant, decrypts
 once, validates length and checksum, then performs SAE authorization. Invalid
@@ -61,16 +68,16 @@ atomic. Keys are derived from the accepted ciphertext, including all 128 bits.
 
 ## Limits and migration
 
-Filtering leaves approximately 2^66 accepted IDs per fixed pair and length,
+Filtering leaves approximately $2^{66}$ accepted IDs per fixed pair and length,
 assuming AES behaves as a pseudorandom permutation. Thus collisions reach
-birthday scale around 2^33 issuances for that pair/length; this does not provide
+birthday scale around $2^{33}$ issuances for that pair/length; this does not provide
 the collision budget of ordinary UUIDv4. Reclaiming the six internal UUID bits
 compensates for the six bits consumed by filtering. Repeated plaintext produces
 repeated ciphertext and the same key.
 
 The checksum is not authentication or proof of issuance. Conditional on a
 plausible decrypted length, a wrong PSK passes this 8-bit check with probability
-about 1/256; length validation rejects additional wrong-key decryptions.
+about $1/256$; length validation rejects additional wrong-key decryptions.
 
 Authorized repeat retrieval of the same ID returns the same key while the PSK
 remains unchanged, including after a restart. This supports retries; retrieval
