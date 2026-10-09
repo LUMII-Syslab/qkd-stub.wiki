@@ -15,8 +15,8 @@ UUID ciphertext and $L$ for the output length in bytes:
 
 $$
 \begin{aligned}
-\mathrm{PRK} &= \operatorname{HKDF\text{-}Extract\text{-}SHA512}(\texttt{qkd-stub:psk} \parallel \texttt{0x00},\, \mathrm{PSK}), \\
-K(C,L) &= \operatorname{HKDF\text{-}Expand\text{-}SHA512}(\mathrm{PRK},\, \texttt{qkd-stub:key:v7} \parallel \texttt{0x00} \parallel C,\, L).
+\mathrm{PRK} &= \mathrm{HKDF\text{-}Extract\text{-}SHA512}(\texttt{qkd-stub:psk} \parallel \texttt{0x00},\, \mathrm{PSK}), \\
+K(C,L) &= \mathrm{HKDF\text{-}Expand\text{-}SHA512}(\mathrm{PRK},\, \texttt{qkd-stub:key:v7} \parallel \texttt{0x00} \parallel C,\, L).
 \end{aligned}
 $$
 
@@ -73,7 +73,7 @@ experiments as $\mathsf{Real}$ and $\mathsf{Random}$. A hybrid argument gives:
 
 $$
 \begin{aligned}
-\operatorname{Adv}_{\mathrm{key}}(\mathcal{A})
+\mathrm{Adv}_{\mathrm{key}}(\mathcal{A})
 &:= \left|\Pr[\mathsf{Real}^{\mathcal{A}}=1] - \Pr[\mathsf{Random}^{\mathcal{A}}=1]\right| \\
 &\le 2\bigl(\varepsilon_{\mathrm{extract}} + \varepsilon_{\mathrm{expand}}\bigr).
 \end{aligned}

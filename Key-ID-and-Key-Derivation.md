@@ -42,16 +42,16 @@ are ASCII, with a trailing zero byte ($\texttt{0x00}$). All cryptographic inputs
 are raw bytes, not UUID text. Let $P$ be the 16-byte plaintext, $C$ the ciphertext,
 and $L$ the key length in bytes encoded in $P[0..2]$.
 
-For readability, $\operatorname{Extract}$ denotes HKDF-Extract-SHA512 (salt, IKM)
-and $\operatorname{Expand}$ denotes HKDF-Expand-SHA512 (PRK, info, output length in bytes).
+For readability, $\mathrm{Extract}$ denotes HKDF-Extract-SHA512 (salt, IKM)
+and $\mathrm{Expand}$ denotes HKDF-Expand-SHA512 (PRK, info, output length in bytes).
 
 $$
 \begin{aligned}
-\mathrm{PRK} &= \operatorname{Extract}(\texttt{qkd-stub:psk} \parallel \texttt{0x00},\, \mathrm{PSK}), \\
-K_{\mathrm{AES}} &= \operatorname{Expand}(\mathrm{PRK},\, \texttt{qkd-stub:id-encryption:v7} \parallel \texttt{0x00},\, 32), \\
-P[15] &= \operatorname{Expand}(\mathrm{PRK},\, \texttt{qkd-stub:id-check:v7} \parallel \texttt{0x00} \parallel P[0..15],\, 1)[0], \\
-C &= \operatorname{AES\text{-}256\text{-}Encrypt\text{-}Block}(K_{\mathrm{AES}},\, P), \\
-K(C,L) &= \operatorname{Expand}(\mathrm{PRK},\, \texttt{qkd-stub:key:v7} \parallel \texttt{0x00} \parallel C,\, L).
+\mathrm{PRK} &= \mathrm{Extract}(\texttt{qkd-stub:psk} \parallel \texttt{0x00},\, \mathrm{PSK}), \\
+K_{\mathrm{AES}} &= \mathrm{Expand}(\mathrm{PRK},\, \texttt{qkd-stub:id-encryption:v7} \parallel \texttt{0x00},\, 32), \\
+P[15] &= \mathrm{Expand}(\mathrm{PRK},\, \texttt{qkd-stub:id-check:v7} \parallel \texttt{0x00} \parallel P[0..15],\, 1)[0], \\
+C &= \mathrm{AES\text{-}256\text{-}Encrypt\text{-}Block}(K_{\mathrm{AES}},\, P), \\
+K(C,L) &= \mathrm{Expand}(\mathrm{PRK},\, \texttt{qkd-stub:key:v7} \parallel \texttt{0x00} \parallel C,\, L).
 \end{aligned}
 $$
 
