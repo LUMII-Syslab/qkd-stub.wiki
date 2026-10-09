@@ -5,6 +5,7 @@ Reference material for [qkd-stub](https://github.com/LUMII-Syslab/qkd-stub). Set
 
 - [Ubuntu prerequisites](Ubuntu-Prerequisites): packages, rustup, container check
 - [Standalone provisioning](Standalone-Provisioning): executable-only setup, CSR workflow, saved configuration, and two-endpoint demo
+- [Dashboard](Dashboard): `qkd-stub-gui`, a desktop window showing configuration, checks, and live client requests
 - [Deployment notes](Deployment-Notes): separate machines, startup configuration
 - [Key ID and key derivation](Key-ID-and-Key-Derivation): encrypted UUIDv4 IDs, AES and HKDF formulas, checksum and collision limits
 - [Computational security](Computational-Security): PSK-based secrecy without QKD, assumptions, conditional proof sketch and limits

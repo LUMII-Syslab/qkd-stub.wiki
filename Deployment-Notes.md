@@ -2,11 +2,12 @@
 
 ## Signed Windows executable
 
-The signed Windows workflow builds an x64 `qkd-stub.exe` after the Windows test
-suite passes. Manual runs on `main` save the executable and SHA-256 checksum as
+The signed Windows workflow builds an x64 `qkd-stub.exe` and the
+[dashboard](Dashboard) `qkd-stub-gui.exe` after the Windows test suite passes.
+Both are signed and checksummed. Manual runs on `main` save the executables and SHA-256 checksums as
 Actions artifacts for 30 days. Tags matching the Cargo package version create
 draft GitHub Releases; maintainers review and publish them for permanent download.
-Signature, timestamp and institute publisher checks must pass before upload.
+Signature, timestamp and institute publisher checks must pass for both executables before upload.
 
 Azure OIDC access and the GitHub `release` environment must be configured first.
 See [Windows signing and releases](https://github.com/LUMII-Syslab/qkd-stub/blob/main/docs/windows-signing.md)
@@ -18,7 +19,8 @@ generated locally, never packaged. The C runtime is statically linked.
 ## Linux executable
 
 Tagged releases also include `qkd-stub-x86_64-linux.tar.gz`, a static musl build
-that runs on any x86-64 Linux distribution. It has no Authenticode-style signature;
+that runs on any x86-64 Linux distribution. It contains the command-line tool only;
+the dashboard is built with `--features gui` and released for Windows. It has no Authenticode-style signature;
 verify it with the SHA-256 file and `gh attestation verify` (build provenance).
 See [Linux releases](https://github.com/LUMII-Syslab/qkd-stub/blob/main/docs/linux-release.md).
 

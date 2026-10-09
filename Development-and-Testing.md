@@ -5,6 +5,7 @@ cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cargo build --locked
+cargo clippy --locked --all-targets --features gui -- -D warnings   # dashboard; CI runs it on Windows
 python3 tests/setup.py
 python3 tests/https.py
 python3 tests/mtls.py
