@@ -23,6 +23,12 @@ Certificates last one year; the CA private key is not retained. Use a new demo
 directory to regenerate credentials. `--dir` selects a different directory;
 `demo verify --url-a URL --url-b URL` supports custom listener ports.
 
+To use ML-DSA for TLS 1.3 authentication, run `demo init --algorithm ml-dsa-65`
+in place of `demo init`. Choose `ml-dsa-44`, `ml-dsa-65`, `ml-dsa-87` or
+`ecdsa-p256` (the default). This selects the CA and all four endpoint/application
+certificates. Use the same `serve` and `demo verify` commands; Python and
+OpenSSL are unnecessary. The simulated QKD key derivation is unchanged.
+
 ## Device-style provisioning
 
 `qkd-stub configure` guides you through endpoint IDs, listening address, a local
@@ -40,7 +46,7 @@ Saved-config serving always requires mTLS and SAE authorization.
 
 | Commands | Purpose |
 | --- | --- |
-| `tls csr --dns NAME / --ip ADDRESS [--out FILE]` | Generate/reuse a local ECDSA P-256 key and emit a PEM CSR |
+| `tls csr --dns NAME / --ip ADDRESS [--algorithm ALG] [--out FILE]` | Generate/reuse a local private key and emit a PEM CSR |
 | `tls install FILE [--chain FILE]` | Install the signed certificate after validating key match, validity, SANs, usage, and supplied chain |
 | `tls trust add FILE` / `list` / `remove SHA256` | Manage trusted client CA certificates |
 | `cert inspect FILE` | Show certificate metadata and numbered SAE selectors |
@@ -51,7 +57,10 @@ Saved-config serving always requires mTLS and SAE authorization.
 Generate the PSK once per endpoint pair and securely import it at the peer.
 Both PSK commands refuse to overwrite existing files. CSR generation reuses
 the private key and refuses to overwrite its output; choose a new `--out` for
-renewal. Keys are software-stored, not hardware-backed/non-exportable.
+renewal. `tls csr --algorithm ml-dsa-65 --dns kme-a.example.org` generates a
+new ML-DSA-65 key when no key exists. With an existing key, omit `--algorithm`
+to keep its algorithm; an explicit mismatch is rejected. Keys are software-stored,
+not hardware-backed/non-exportable.
 
 `cert inspect` and SAE selector extraction do not establish trust or pin a
 certificate. The client CA bundle supplies trust. Applications separately trust

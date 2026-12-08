@@ -29,9 +29,15 @@ to verify encrypted IDs, checksums and keys,
 both methods, the full key-size range, damaged IDs,
 atomic batch rejection, wrong PSKs, and restart recovery.
 
-The Python tests start the server with `--config FILE serve` and create OpenSSL
+The classical Python tests start the server with `--config FILE serve` and create OpenSSL
 test credentials with `scripts/gen-*`. `qkd-stub demo verify` checks two running
 demo endpoints. `QKD_STUB_BIN` selects an alternate binary for the Python tests.
+
+For TLS 1.3 interoperability with ML-DSA certificates, run `python3 tests/mldsa.py`
+with OpenSSL 3.5+ in **both** the CLI and Python. Compare `openssl version` with
+`python3 -c "import ssl; print(ssl.OPENSSL_VERSION)"`. Linux CI runs this test
+in the `python:3.13-trixie` container; the classical TLS 1.2/1.3 tests also run
+on systems with older OpenSSL 3 versions.
 
 Ubuntu setup and the container check are on the
 [Ubuntu prerequisites](Ubuntu-Prerequisites) page. `cargo fmt` and `cargo clippy`
